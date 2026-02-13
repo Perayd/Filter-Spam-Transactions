@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract AntiSpam {
+
+    mapping(address => bool) public blacklist;
+    mapping(address => uint256) public lastCall;
+
+    uint256 public cooldown = 60; // 60 seconds cooldown
+
+    modifier notBlacklisted() {
+        require(!blacklist[msg.sender], "Blacklisted");
+        _;
+    }
+
+    modifier rateLimited() {
+        require(
+            block.timestamp > lastCall[msg.sender] + cooldown,
+            "Rate limited"
+        );
+        _;
+        lastCall[msg.sender] = block.timestamp;
+    }
+
+    function addToBlacklist(address user) external {
+        blacklist[user] = true;
+    }
+
+    function removeFromBlacklist(address user) external {
+        blacklist[user] = false;
+    }
+
+    function protectedFunction() external notBlacklisted rateLimited {
+        // Your logic here
+    }
+}
